@@ -1,0 +1,7 @@
+numpy
+pillow
+fonttools
+edge-tts
+certifi
+pyworld
+faster-whisper

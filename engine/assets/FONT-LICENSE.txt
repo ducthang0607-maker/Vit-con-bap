@@ -1,0 +1,2 @@
+Baloo2.ttf: "Baloo 2" by Ek Type, from Google Fonts (github.com/google/fonts/tree/main/ofl/baloo2).
+Licensed under the SIL Open Font License 1.1 (https://openfontlicense.org). Free to use, embed and redistribute.

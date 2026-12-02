@@ -1,0 +1,13 @@
+# generated outputs & caches
+engine/out/
+engine/audio/
+engine/models/
+engine/__pycache__/
+remotion/node_modules/
+remotion/out/
+remotion/public/*.wav
+remotion/public/*.mp3
+*.mp4
+*.mp3
+*.wav
+.env
