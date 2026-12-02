@@ -5,10 +5,10 @@ import raw from "./song.json";
 
 const data = raw as any;
 loadFont({ family: "Baloo", url: staticFile("Baloo2.ttf"), weight: "800" });
-const FONT = "Baloo, sans-serif";
+export const FONT = "Baloo, sans-serif";
 const INK = "#4f3270";
-const RAINBOW = ["#eb4034", "#ff9600", "#f0be00", "#3caa46", "#288ce6", "#9650c8"];
-const OUT = "#50321e";
+export const RAINBOW = ["#eb4034", "#ff9600", "#f0be00", "#3caa46", "#288ce6", "#9650c8"];
+export const OUT = "#50321e";
 
 type Line = { t0: number; t1: number; text: string; toks: [number, number][]; props: string[]; duck: string; fx: string[]; section: string };
 const lines: Line[] = data.lines;
@@ -25,7 +25,7 @@ const currentLine = (t: number) => {
 };
 
 // ---------------------------------------------------------------- background
-const Background: React.FC<{ t: number; w: number; h: number }> = ({ t, w, h }) => {
+export const Background: React.FC<{ t: number; w: number; h: number; sky?: [string, string] }> = ({ t, w, h, sky = ["#8fd3ff", "#e6f7ff"] }) => {
   const clouds = [0, 1, 2, 3, 4].map((i) => {
     const speed = 14 + i * 6; const y = h * (0.07 + (i % 3) * 0.08); const s = 0.6 + (i % 3) * 0.3;
     const x = ((i * w * 0.31 + t * speed) % (w + 500)) - 250;
@@ -65,7 +65,7 @@ const Background: React.FC<{ t: number; w: number; h: number }> = ({ t, w, h }) 
   return (
     <svg width={w} height={h} style={{ position: "absolute" }}>
       <defs>
-        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#8fd3ff" /><stop offset="1" stopColor="#e6f7ff" /></linearGradient>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={sky[0]} /><stop offset="1" stopColor={sky[1]} /></linearGradient>
         <radialGradient id="glow"><stop offset="0" stopColor="#fff3a0" stopOpacity="0.9" /><stop offset="1" stopColor="#fff3a0" stopOpacity="0" /></radialGradient>
       </defs>
       <rect width={w} height={h} fill="url(#sky)" />
@@ -86,7 +86,7 @@ const Background: React.FC<{ t: number; w: number; h: number }> = ({ t, w, h }) 
 };
 
 // ---------------------------------------------------------------- Bắp (vector rig, 400x480 local units)
-const Duck: React.FC<{ x: number; y: number; s: number; t: number; mouth: number; act: string; beatPhase: number; lt: number }> = ({ x, y, s, t, mouth, act, beatPhase, lt }) => {
+export const Duck: React.FC<{ x: number; y: number; s: number; t: number; mouth: number; act: string; beatPhase: number; lt: number }> = ({ x, y, s, t, mouth, act, beatPhase, lt }) => {
   const b = Math.abs(Math.sin(Math.PI * beatPhase)); const land = 1 - b;
   let dy = -b * 26, tilt = Math.sin(t * 2.4) * 4, sx = 1 + 0.05 * land, sy = 1 - 0.05 * land, wing = 15 + 35 * b, dx = 0;
   let eyes: "open" | "happy" | "wide" = (t % 3.6) < 0.13 ? "happy" : "open";
