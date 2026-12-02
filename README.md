@@ -18,6 +18,7 @@ Video và nhạc (`.mp4`, `.mp3`, `.wav`) **không** lưu ở đây — chỉ l�
 | `engine/qa_songs.py`, `engine/asr.py` | Kiểm tra lời hát bằng Whisper |
 | `remotion/` | Bộ hoạt hình kiểu mới (React + Remotion): Bắp vẽ vector, cảnh nền động, karaoke |
 | `docs/HUONG-DAN-DANG-VIDEO.md` | Tiêu đề, mô tả, tags, lịch đăng |
+| `docs/PHAN-TICH-KENH-THIEU-NHI.md` | Phân tích các kênh thiếu nhi lớn trên YouTube + đề xuất cho Bắp |
 
 ## Cài đặt
 
