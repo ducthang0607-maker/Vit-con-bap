@@ -35,7 +35,8 @@ const Kid: React.FC<{ x: number; y: number; s: number; t: number; mouth: number;
         {arm(140, lArm)}{arm(260, -rArm)}
         <path d="M150,300 L250,300 Q275,300 285,330 L315,470 Q318,490 296,490 L104,490 Q82,490 85,470 L115,330 Q125,300 150,300 Z" fill="#ff7eb0" stroke={OUT} strokeWidth={8} />
         <path d="M110,440 L290,440" stroke="#fff" strokeWidth={10} strokeDasharray="2 22" strokeLinecap="round" />
-        <circle cx={74} cy={205} r={44} fill="#4a2c1f" stroke={OUT} strokeWidth={6} /><circle cx={326} cy={205} r={44} fill="#4a2c1f" stroke={OUT} strokeWidth={6} />
+        <g transform={`rotate(${Math.sin(t * 3.1) * 9} 112 190)`}><circle cx={74} cy={205} r={44} fill="#4a2c1f" stroke={OUT} strokeWidth={6} /></g>
+        <g transform={`rotate(${Math.sin(t * 3.1 + 0.8) * 9} 288 190)`}><circle cx={326} cy={205} r={44} fill="#4a2c1f" stroke={OUT} strokeWidth={6} /></g>
         <circle cx={200} cy={190} r={128} fill="#4a2c1f" stroke={OUT} strokeWidth={8} />
         <ellipse cx={200} cy={214} rx={108} ry={98} fill="#ffdcbf" />
         <path d="M92,190 Q120,100 200,104 Q280,100 308,190 Q262,150 236,150 Q216,175 200,152 Q184,175 164,150 Q138,150 92,190 Z" fill="#4a2c1f" />
@@ -52,7 +53,7 @@ const Kid: React.FC<{ x: number; y: number; s: number; t: number; mouth: number;
 
 // ---------------------------------------------------------------- composition
 const Bubble: React.FC<{ x: number; y: number; text: string; w: number; enter: number; color: string }> = ({ x, y, text, w, enter, color }) => {
-  const bw = Math.min(w * 0.86, Math.max(260, text.length * 30 + 80)); const left = Math.max(w * 0.04, Math.min(w * 0.96 - bw, x - bw / 2));
+  const bw = Math.min(w * 0.8, Math.max(260, text.length * 30 + 80)); const left = Math.max(w * 0.04, Math.min(w * 0.96 - bw, x - bw / 2));
   const tailX = Math.max(left + 50, Math.min(left + bw - 50, x));
   return (
     <div style={{ position: "absolute", left, top: y, width: bw, transform: `translateY(-100%) scale(${enter})`, transformOrigin: `${tailX - left}px 100%` }}>
@@ -78,7 +79,12 @@ export const makeSkit = (data: SkitData): React.FC => () => {
     const lv = last(c, ["appear", "hide"]);
     if (lv) vis = lv.kind === "appear" ? sp(t - lv.t, 9) : 1 - clamp(sp(t - lv.t, 14));
     let x = cx * w, y = cy * h, s = cs * 1.25, rot = 0, sy = 1;
-    for (const a of acts(c, "jump")) y -= pulse(t, a.t, 0.55) * 110;
+    for (const a of acts(c, "jump")) {
+      const k = t - a.t;
+      if (k >= 0 && k < 0.14) sy *= 1 - 0.16 * Math.sin(Math.PI * k / 0.28);                        // anticipation: crouch
+      else if (k >= 0.14 && k < 0.66) { const q = (k - 0.14) / 0.52; y -= Math.sin(Math.PI * q) * 125; sy *= 1 + 0.1 * Math.cos(Math.PI * q); } // stretch in the air
+      else if (k >= 0.66 && k < 0.86) sy *= 1 - 0.14 * Math.sin(Math.PI * (k - 0.66) / 0.2);       // squash on landing
+    }
     for (const a of acts(c, "shake")) rot += pulse(t, a.t, 1.2) * Math.sin((t - a.t) * 30) * 10;
     let grow = 0; for (const a of acts(c, "grow")) grow += 0.16 * clamp(sp(t - a.t, 8));
     for (const a of acts(c, "shrink")) grow *= 1 - clamp(sp(t - a.t, 12));
@@ -93,6 +99,7 @@ export const makeSkit = (data: SkitData): React.FC => () => {
       }
     }
     if (spk === c) { sy *= 1 + 0.04 * Math.sin(t * 30) * amp; }
+    sy *= 1 + 0.015 * Math.sin(t * 2.6 + cx * 10);
     return { x, y, s, rot, sy, vis, talking: spk === c ? amp : 0 };
   };
   const sky = SKY[data.theme] || SKY.meadow;
@@ -108,16 +115,16 @@ export const makeSkit = (data: SkitData): React.FC => () => {
       const laugh = acts("na", "laugh").some((a) => t >= a.t && t < a.t + 1.4);
       const think = acts("na", "think").some((a) => t >= a.t && t < a.t + 2.4);
       pos[c] = { x: S.x, top: S.y - 560 * S.s };
-      return <svg key={c} width={w} height={h} style={{ position: "absolute" }}>
+      return <svg key={c} width={w} height={h} style={{ position: "absolute" }}><g transform={`translate(${S.x} ${S.y}) scale(${2 - S.sy} ${S.sy}) translate(${-S.x} ${-S.y})`}>
         <Kid x={S.x} y={S.y - (laugh ? Math.abs(Math.sin(t * 16)) * 14 : 0)} s={S.s * S.vis} t={t} mouth={S.talking} wave={wave} point={point} happy={laugh}
           lean={S.rot + (think ? Math.sin(t * 2) * 6 : 0)} />
-      </svg>;
+      </g></svg>;
     }
     if (c === "bap") {
       const wave = acts("bap", "wave").some((a) => t >= a.t && t < a.t + 1.8);
       pos[c] = { x: S.x, top: S.y - 470 * S.s };
       return <svg key={c} width={w} height={h} style={{ position: "absolute" }}>
-        <g transform={`rotate(${S.rot} ${S.x} ${S.y - 170 * S.s})`}>
+        <g transform={`rotate(${S.rot} ${S.x} ${S.y - 170 * S.s}) translate(${S.x} ${S.y}) scale(${2 - S.sy} ${S.sy}) translate(${-S.x} ${-S.y})`}>
           <Duck x={S.x} y={S.y - 170 * S.s} s={S.s * S.vis} t={t} mouth={S.talking} act={wave ? "wave" : spk === "bap" ? "dance" : "idle"}
             beatPhase={spk === "bap" ? (t * 2) % 1 : 0} lt={0} />
         </g>
@@ -169,20 +176,35 @@ export const makeSkit = (data: SkitData): React.FC => () => {
   const nP = st("na");
   const colors: Record<string, string> = { na: "#ff7eb0", bap: "#f5b219", pig: "#ff9db4", frog: "#5fb848", cat: "#ff9a3c" };
   const titleP = sp(t, 9);
+  const focus = (e?: Ev) => { if (!e || !e.who || !data.cast[e.who]) return [w / 2, h * 0.6, 1.0];
+    const S = st(e.who); return [S.x, S.y - 260, 1.07]; };
+  const cur = data.events.find((e) => t >= e.t0 - 0.05 && t < (data.events[data.events.indexOf(e) + 1]?.t0 ?? 1e9) - 0.05);
+  const ci = cur ? data.events.indexOf(cur) : -1;
+  const A = focus(ci > 0 ? data.events[ci - 1] : undefined), B = focus(cur);
+  const kk = cur ? sp(t - cur.t0, 22) : 0;
+  const fxp = A[0] + (B[0] - A[0]) * kk, fyp = A[1] + (B[1] - A[1]) * kk, zoom = A[2] + (B[2] - A[2]) * kk;
+  const camX = (w / 2 - fxp) * 0.22 * (zoom - 1) / 0.07, camY = (h * 0.6 - fyp) * 0.12 * (zoom - 1) / 0.07;
+  const iris = Math.min(clamp(t / 0.7), clamp((data.total - 0.2 - t) / 0.8));
+  const irisR = Math.pow(iris, 0.8) * Math.hypot(w, h) * 0.6;
   return (
-    <AbsoluteFill style={{ overflow: "hidden" }}>
+    <AbsoluteFill style={{ overflow: "hidden", background: "#1d1530" }}>
       <Audio src={staticFile(`skit-${data.id}.wav`)} />
+      <AbsoluteFill style={{ clipPath: `circle(${irisR}px at 50% 55%)` }}>
+      <AbsoluteFill style={{ transform: `translate(${camX}px, ${camY}px) scale(${zoom})`, transformOrigin: "50% 60%" }}>
       <Background t={t} w={w} h={h} sky={sky} />
       {draw}{gifts}{fx}
       {think && <div style={{ position: "absolute", left: nP.x + 40, top: nP.y - 760, fontFamily: FONT, fontWeight: 800, fontSize: 170, color: "#ff7a2f",
         WebkitTextStroke: "14px #fff", paintOrder: "stroke fill" as any, transform: `rotate(${Math.sin(t * 5) * 12}deg) translateY(${Math.sin(t * 6) * 12}px)` }}>?</div>}
+      </AbsoluteFill>
       {ev && ev.who && pos[ev.who] && (
-        <Bubble x={pos[ev.who].x} y={Math.max(380, pos[ev.who].top - 40)} text={ev.text} w={w} enter={sp(t - ev.t0 + 0.05, 11)} color={colors[ev.who] || "#9650c8"} />
+        <Bubble x={(pos[ev.who].x - w / 2) * zoom + w / 2 + camX} y={Math.max(380, (pos[ev.who].top - 40 - h * 0.6) * zoom + h * 0.6 + camY)}
+          text={ev.text} w={w} enter={sp(t - ev.t0 + 0.05, 11)} color={colors[ev.who] || "#9650c8"} />
       )}
       <div style={{ position: "absolute", top: 70, width: w, textAlign: "center", fontFamily: FONT, fontWeight: 800, fontSize: 96, transform: `scale(${titleP})` }}>
         {data.title.split("").map((c, k) => <span key={k} style={{ color: RAINBOW[k % 6], whiteSpace: "pre", WebkitTextStroke: "14px #fff", paintOrder: "stroke fill" as any }}>{c}</span>)}
       </div>
       <div style={{ position: "absolute", right: 24, bottom: 14, fontFamily: FONT, fontWeight: 800, fontSize: 40, color: "#f09600", WebkitTextStroke: "6px #fff", paintOrder: "stroke fill" as any }}>Vịt Con Bắp</div>
+      </AbsoluteFill>
     </AbsoluteFill>
   );
 };
