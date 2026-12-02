@@ -161,22 +161,53 @@ def draw_grapes(img, k):
 # ---- Vietnamese fruits (500x500)
 def _shade(img, k, body, box, color, blur=28):
     s = layer(img); E(s, k, box, color); body.alpha_composite(clip_to(s.filter(ImageFilter.GaussianBlur(blur * k)), body))
+def smooth(pts, n=14):
+    """closed Catmull-Rom curve through pts"""
+    out = []; m = len(pts)
+    for i in range(m):
+        p0, p1, p2, p3 = pts[i - 1], pts[i], pts[(i + 1) % m], pts[(i + 2) % m]
+        for j in range(n):
+            t = j / n; t2, t3 = t * t, t * t * t
+            out.append(tuple(0.5 * (2 * p1[c] + (-p0[c] + p2[c]) * t + (2 * p0[c] - 5 * p1[c] + 4 * p2[c] - p3[c]) * t2
+                                    + (-p0[c] + 3 * p1[c] - 3 * p2[c] + p3[c]) * t3) for c in (0, 1)))
+    return out
+def _rot(pts, ang, cx=250, cy=250):
+    a = math.radians(ang); c, s_ = math.cos(a), math.sin(a)
+    return [(cx + (x - cx) * c - (y - cy) * s_, cy + (x - cx) * s_ + (y - cy) * c) for x, y in pts]
 def draw_mango(img, k):
-    body = layer(img); E(body, k, (95, 40, 405, 470), (255, 196, 40))
-    _shade(img, k, body, (-60, -80, 260, 220), (120, 185, 60, 200), 40)     # green blush near the stem
-    _shade(img, k, body, (230, 220, 520, 560), (245, 120, 30, 170), 36)     # ripe orange cheek
-    body = body.rotate(-28, resample=Image.BICUBIC, center=(250 * k, 255 * k)); img.alpha_composite(body)
-    stem(img, k, 335, 75, 350, 30, 14); leaf(img, k, 405, 45, 130, 52, 15, (70, 160, 60))
-    highlight(img, k, (150, 140, 215, 250), 130)
+    # like a fat kidney bean: round shoulder on top-right, body tapering to a soft rounded tip at the bottom-left
+    pts = [(300, 70), (370, 95), (420, 160), (430, 245), (400, 330), (340, 400), (260, 445), (175, 462),
+           (115, 448), (95, 410), (125, 370), (180, 330), (215, 270), (225, 190), (245, 115)]
+    body = layer(img); P(body, k, smooth(pts), (255, 205, 45))
+    _shade(img, k, body, (190, -40, 430, 190), (120, 185, 55, 230), 45)      # green near the stem
+    _shade(img, k, body, (330, 120, 560, 380), (245, 120, 40, 190), 45)      # orange blush
+    img.alpha_composite(body)
+    stem(img, k, 290, 80, 300, 40, 14); leaf(img, k, 355, 45, 140, 55, 15, (60, 155, 60))
+    highlight(img, k, (305, 140, 355, 230), 130)
+def _scale(img, k, x, y, ang, size=1.0, base=(245, 95, 155), tip=(135, 200, 60)):
+    pts = [(-34, 18), (0, 30), (34, 18), (14, -30), (0, -62), (-14, -30)]
+    a = math.radians(ang); c, s_ = math.cos(a), math.sin(a)
+    tr = lambda p: (x + (p[0] * c - p[1] * s_) * size, y + (p[0] * s_ + p[1] * c) * size)
+    L = layer(img); P(L, k, smooth([tr(p) for p in pts], 8), base)
+    P(L, k, smooth([tr(p) for p in [(-12, -26), (12, -26), (0, -62)]], 8), tip); img.alpha_composite(L)
 def draw_dragonfruit(img, k):
-    for cx, cy, a in [(130, 140, 130), (370, 140, 50), (95, 270, 175), (405, 270, 5), (140, 400, 215), (360, 400, -35), (250, 60, 90)]:
-        leaf(img, k, cx, cy, 150, 60, a, (120, 200, 70))
-    body = layer(img); E(body, k, (85, 95, 415, 455), (232, 52, 125))
-    _shade(img, k, body, (230, 240, 520, 560), (170, 20, 90, 150), 32); img.alpha_composite(body)
-    for cx, cy, a in [(175, 200, 60), (320, 190, 120), (250, 300, 90), (165, 340, 50), (335, 340, 130)]:
-        L = layer(img); P(L, k, [(cx - 32, cy + 22), (cx + 32, cy + 22), (cx, cy - 46)], (240, 110, 165))
-        P(L, k, [(cx - 12, cy - 22), (cx + 12, cy - 22), (cx, cy - 50)], (130, 205, 80)); img.alpha_composite(L)
-    highlight(img, k, (135, 150, 200, 240), 120)
+    # whole fruit (back, left) -------------------------------------------------
+    cx, cy, rx, ry = 190, 230, 150, 190
+    for i in range(9):  # scales sticking out of the rim
+        a = -math.pi / 2 + (i - 4) * 0.62
+        _scale(img, k, cx + rx * 0.9 * math.cos(a), cy + ry * 0.9 * math.sin(a), math.degrees(a) + 90, 1.25)
+    body = layer(img); E(body, k, (cx - rx, cy - ry, cx + rx, cy + ry), (230, 40, 120))
+    _shade(img, k, body, (cx, cy, cx + 300, cy + 330), (160, 15, 85, 150), 30); img.alpha_composite(body)
+    for x, y in [(140, 150), (230, 130), (120, 260), (200, 240), (150, 350)]: _scale(img, k, x, y, -8, 0.95)
+    highlight(img, k, (95, 110, 150, 190), 110)
+    # half cut open (front, right): white flesh with tiny black seeds ---------
+    hx, hy, hr = 345, 345, 125
+    E(img, k, (hx - hr, hy - hr * 1.1, hx + hr, hy + hr * 1.1), (235, 50, 130))
+    E(img, k, (hx - hr + 14, hy - hr * 1.1 + 14, hx + hr - 14, hy + hr * 1.1 - 14), (252, 250, 244))
+    rnd = random.Random(5)
+    for _ in range(90):
+        a = rnd.uniform(0, 2 * math.pi); r = math.sqrt(rnd.random()) * (hr - 28)
+        x, y = hx + r * math.cos(a), hy + r * 1.1 * math.sin(a); E(img, k, (x - 4, y - 4, x + 4, y + 4), (30, 30, 35))
 def draw_coconut(img, k):
     body = layer(img); E(body, k, (75, 120, 425, 470), (95, 180, 70))
     _shade(img, k, body, (230, 260, 540, 580), (40, 110, 40, 170), 34); img.alpha_composite(body)
@@ -195,21 +226,39 @@ def draw_starfruit(img, k):
         LN(img, k, [(250, 255), (250 + 150 * math.cos(a), 255 + 150 * math.sin(a))], (240, 215, 80), 6)
         x, y = 250 + 55 * math.cos(a), 255 + 55 * math.sin(a); E(img, k, (x - 11, y - 16, x + 11, y + 16), (150, 100, 40))
     highlight(img, k, (215, 95, 255, 150), 120)
+def _hairy_ball(img, k, cx, cy, r, n=30, rot=0.0):
+    pts = []
+    for i in range(n):  # spiky, slightly curled fringe as ONE clean shape
+        a = rot + i / n * 2 * math.pi
+        pts += [(cx + r * math.cos(a), cy + r * math.sin(a)),
+                (cx + (r + r * 0.30) * math.cos(a + 0.16), cy + (r + r * 0.30) * math.sin(a + 0.16)),
+                (cx + r * math.cos(a + 0.10), cy + r * math.sin(a + 0.10))]
+    P(img, k, pts, (230, 60, 65))
+    for i in range(n):  # green tips
+        a = rot + i / n * 2 * math.pi + 0.16; x, y = cx + r * 1.27 * math.cos(a), cy + r * 1.27 * math.sin(a)
+        E(img, k, (x - 6, y - 6, x + 6, y + 6), (140, 200, 70))
+    body = layer(img); E(body, k, (cx - r, cy - r, cx + r, cy + r), (222, 45, 55))
+    _shade(img, k, body, (cx, cy, cx + 2 * r, cy + 2 * r), (150, 10, 30, 140), 26); img.alpha_composite(body)
+    for i in range(18):  # little soft hairs on the skin
+        a = i * 2.4; d = (r - 22) * math.sqrt((i + 0.5) / 18); x, y = cx + d * math.cos(a), cy + d * math.sin(a)
+        ARC(img, k, (x - 14, y - 14, x + 14, y + 14), 200, 330, (245, 110, 105), 5)
 def draw_rambutan(img, k):
-    hair = layer(img)
-    for i in range(30):
-        a = i / 30 * 2 * math.pi; x0, y0 = 250 + 150 * math.cos(a), 270 + 150 * math.sin(a)
-        m = a + 0.18; x1, y1 = 250 + 200 * math.cos(m), 270 + 200 * math.sin(m)
-        e = a + 0.42; x2, y2 = 250 + 212 * math.cos(e), 270 + 212 * math.sin(e)
-        LN(hair, k, [(x0, y0), (x1, y1), (x2, y2)], (225, 60, 60), 13)
-        E(hair, k, (x2 - 8, y2 - 8, x2 + 8, y2 + 8), (140, 195, 80))
-    img.alpha_composite(hair)
-    body = layer(img); E(body, k, (85, 105, 415, 435), (222, 45, 55))
-    _shade(img, k, body, (230, 240, 520, 540), (150, 10, 30, 140), 30); img.alpha_composite(body)
-    for i in range(12):
-        a = i / 12 * 2 * math.pi + 0.3; r = 95 if i % 2 else 55; x, y = 250 + r * math.cos(a), 270 + r * math.sin(a)
-        ARC(img, k, (x - 16, y - 16, x + 16, y + 16), 200, 320, (245, 110, 110), 6)
-    stem(img, k, 250, 110, 256, 66, 12); highlight(img, k, (135, 155, 200, 240), 120)
+    _hairy_ball(img, k, 190, 200, 130)                                   # whole one (back)
+    highlight(img, k, (115, 115, 160, 175), 110)
+    cx, cy, r = 345, 375, 88                                             # peeled one (front)
+    _hairy_ball(img, k, cx, cy, r, 22, 0.2)
+    flesh = (cx - 70, cy - 150, cx + 70, cy + 5)
+    E(img, k, flesh, (250, 249, 240))
+    soft_shade(img, k, lambda m: E(m, k, flesh, (0, 0, 0, 255)), (cx - 10, cy - 90, cx + 140, cy + 80), (205, 210, 195, 170), 22)
+    highlight(img, k, (cx - 45, cy - 125, cx - 12, cy - 70), 190)
+    shell = layer(img); E(shell, k, (cx - r, cy - r, cx + r, cy + r), (215, 45, 55))
+    cut = layer(img); RR(cut, k, (cx - r - 5, cy - r - 5, cx + r + 5, cy - 30), 0, (0, 0, 0, 255))
+    al = np.array(shell.split()[3]).astype(int) - np.array(cut.split()[3]).astype(int)
+    shell.putalpha(Image.fromarray(np.clip(al, 0, 255).astype(np.uint8))); img.alpha_composite(shell)
+    E(img, k, (cx - 80, cy - 40, cx + 80, cy - 20), (175, 30, 40))
+    for i in range(7):
+        a2 = math.pi * (0.15 + i * 0.1); x, y = cx + (r - 25) * math.cos(a2), cy + 10 + (r - 45) * math.sin(a2)
+        ARC(img, k, (x - 13, y - 13, x + 13, y + 13), 200, 330, (245, 110, 105), 5)
 
 # ============================================================== mascot Bắp (400x480)
 YEL, YEL_D, ORA, ORA_D = (255, 208, 45), (245, 178, 25), (255, 140, 40), (230, 105, 25)
