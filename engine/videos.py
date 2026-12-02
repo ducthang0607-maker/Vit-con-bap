@@ -3,9 +3,9 @@ import sys
 from bap import Seg, Video, render
 
 # ------------------------------------------------------------------ builders
-def item_seg(it, q):
+def item_seg(it, q, wait=2.2):
     veh = it["sprite"].startswith("veh:")
-    ev = [("q", "vi", q, 2.2), ("nvi", "vi", it["vi"] + "!", 0.25), ("nen", "en", it["en"] + "!", 0.6)]
+    ev = [("q", "vi", q, wait), ("nvi", "vi", it["vi"] + "!", 0.25), ("nen", "en", it["en"] + "!", 0.6)]
     if it.get("snd"): ev.append(("snd", "sfx", it["snd"], 0.35, 0.8))
     ev += [("bvi", "vi", it["say"], 0.3), ("ben", "en", it["big_en"] + "!", 0.6),
            ("rvi", "vi", it["rep"], 0.3), ("ren", "en", it.get("rep_en") or ", ".join([it["big_en"]] * 3) + "!", 1.1)]
@@ -157,7 +157,36 @@ def shapes(short=False):
     return Video("05-hinh-khoi" + ("-short" if short else ""), segs, *((1080, 1920) if short else (1920, 1080)), theme="sunset",
                  header="Bé Học Hình • Shapes", music=dict(seed=51, bpm=108, key=-1, prog="bounce"), needs=[s["sprite"] for s in SHP])
 
-VIDEOS = {"colors": colors, "vehicles": vehicles, "animals": animals, "counting": counting, "shapes": shapes}
+# ------------------------------------------------------------------ 6. Vietnamese fruits
+# Bé trả lời được lâu hơn: dừng 3 giây sau mỗi câu hỏi (cách của Ms Rachel)
+VNF = [
+    it("mango", "fruit:mango", "Quả xoài", "Mango", (255, 175, 30), "NGỌT LỊM", "Sweet", "Quả xoài chín vàng, ăn ngọt lịm!",
+       "Xoài! Xoài! Quả xoài!", "Mango, mango!", rlabel="QUẢ XOÀI • Mango", tcolor=(235, 130, 0)),
+    it("dragonfruit", "fruit:dragonfruit", "Quả thanh long", "Dragon fruit", (232, 52, 125), "MÀU HỒNG", "Pink",
+       "Quả thanh long vỏ màu hồng, có tai xanh xanh!", "Thanh long! Thanh long!", "Dragon fruit!", rlabel="THANH LONG • Dragon fruit"),
+    it("coconut", "fruit:coconut", "Quả dừa", "Coconut", (80, 170, 60), "MÁT LẠNH", "Yummy", "Quả dừa có nước dừa mát lạnh! Uống ngon quá!",
+       "Dừa! Dừa! Quả dừa!", "Coconut, coconut!", rlabel="QUẢ DỪA • Coconut", tcolor=(50, 140, 40)),
+    it("starfruit", "fruit:starfruit", "Quả khế vàng", "Star fruit", (240, 200, 30), "NGÔI SAO", "A star", "Quả khế cắt ra, giống hình ngôi sao!",
+       "Quả khế, quả khế, ngôi sao vàng!", "Star fruit!", rlabel="QUẢ KHẾ • Star fruit", tcolor=(225, 160, 0)),
+    it("rambutan", "fruit:rambutan", "Quả chôm chôm", "Rambutan", (222, 45, 55), "CÓ LÔNG", "Hairy", "Quả chôm chôm màu đỏ, có lông mềm mềm!",
+       "Chôm chôm! Chôm chôm!", "Rambutan, rambutan!", rlabel="CHÔM CHÔM • Rambutan"),
+]
+def vnfruits(short=False):
+    items = [VNF[0], VNF[3], VNF[4]] if short else VNF
+    segs = [title_seg("Trái Cây Việt Nam", "Vietnamese Fruits", [f["sprite"] for f in VNF],
+                      "Bé ơi! Cùng Bắp đi chợ, xem trái cây Việt Nam nhé!", "Let's learn fruits!")]
+    segs += [item_seg(f, "Đây là quả gì nhỉ? Bé nói to nào!", 3.0) for f in items]
+    if not short:
+        segs.append(review_seg(VNF, [("starfruit", "Quả nào giống ngôi sao nhỉ?", "Đúng rồi! Quả khế giống ngôi sao!", "Which one looks like a star?"),
+                                     ("rambutan", "Quả nào có lông mềm mềm?", "Giỏi quá! Quả chôm chôm có lông!", "Which one is hairy?"),
+                                     ("coconut", "Quả nào có nước mát lạnh?", "Đúng rồi! Quả dừa có nước mát!", "Which one has cool water?"),
+                                     ("dragonfruit", "Quả nào màu hồng nhỉ?", "Tuyệt vời! Quả thanh long màu hồng!", "Which one is pink?"),
+                                     ("mango", "Còn quả nào chín vàng, ngọt lịm?", "Đúng rồi! Quả xoài ngọt lịm!", "Which one is sweet and yellow?")]))
+    segs.append(outro_seg(not short, "Bé giỏi quá! Bé đã biết năm loại trái cây Việt Nam rồi!"))
+    return Video("06-trai-cay-viet-nam" + ("-short" if short else ""), segs, *((1080, 1920) if short else (1920, 1080)), theme="sunset",
+                 header="Trái Cây Việt Nam • Fruits", music=dict(seed=61, bpm=102, key=3, prog="sweet"), needs=[f["sprite"] for f in VNF])
+
+VIDEOS = {"vnfruits": vnfruits, "colors": colors, "vehicles": vehicles, "animals": animals, "counting": counting, "shapes": shapes}
 
 if __name__ == "__main__":
     name = sys.argv[1]; short = name.endswith("_short"); base = name.replace("_short", "")

@@ -14,7 +14,7 @@ Hashtag dùng chung: `#VitConBap #BeHocVui #ThieuNhi #SongNgu #NhacThieuNhi`
 
 ---
 
-## A. VIDEO HỌC (5 video, mỗi video có bản dài và bản Shorts)
+## A. VIDEO HỌC (6 video, mỗi video có bản dài và bản Shorts)
 
 ### 01 – Bé Học Màu Sắc
 - File: `01-mau-sac.mp4` (2:22), bản Shorts `01-mau-sac-short.mp4`
@@ -74,6 +74,24 @@ Bé cùng Bắp học 6 hình khối bằng tiếng Việt và tiếng Anh.
 #HinhKhoi #BeHocHinh #LearnShapes #VitConBap
 ```
 - **Tags:** hình khối cho bé, bé học hình, hình tròn hình vuông, learn shapes
+
+### 06 – Trái Cây Việt Nam
+- File: `06-trai-cay-viet-nam.mp4`, bản Shorts `06-trai-cay-viet-nam-short.mp4`
+- Mỗi câu hỏi có **3 giây chờ** để bé tự trả lời trước khi Bắp nói đáp án.
+- **Tiêu đề:** Trái Cây Việt Nam 🥭🥥⭐ Xoài, Thanh Long, Dừa, Khế, Chôm Chôm | Song Ngữ | Vietnamese Fruits | Vịt Con Bắp
+- **Mô tả:**
+```
+Bé cùng vịt con Bắp khám phá 5 loại trái cây Việt Nam, bằng tiếng Việt và tiếng Anh! 🥭🐉🥥⭐🔴
+Quả xoài ngọt lịm – Mango 🥭
+Quả thanh long màu hồng – Dragon fruit
+Quả dừa mát lạnh – Coconut 🥥
+Quả khế giống ngôi sao – Star fruit ⭐
+Quả chôm chôm có lông – Rambutan
+Sau mỗi câu hỏi, Bắp chờ bé trả lời. Bố mẹ hãy cùng bé nói to nhé!
+👶 Phù hợp bé 2–5 tuổi
+#TraiCayVietNam #BeHocTraiCay #DayBeHocNoi #VietnameseFruits #VitConBap
+```
+- **Tags:** trái cây việt nam, bé học trái cây, dạy bé tên trái cây, quả xoài, thanh long, chôm chôm, quả khế, song ngữ cho bé, vietnamese fruits, fruits for kids
 
 ---
 

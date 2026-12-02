@@ -158,6 +158,59 @@ def draw_grapes(img, k):
             E(img, k, (x - r, y - r, x + r, y + r), (135, 55, 175), 3, (95, 30, 130))
             E(img, k, (x - r * 0.55, y - r * 0.6, x - r * 0.1, y - r * 0.2), (255, 255, 255, 150))
 
+# ---- Vietnamese fruits (500x500)
+def _shade(img, k, body, box, color, blur=28):
+    s = layer(img); E(s, k, box, color); body.alpha_composite(clip_to(s.filter(ImageFilter.GaussianBlur(blur * k)), body))
+def draw_mango(img, k):
+    body = layer(img); E(body, k, (95, 40, 405, 470), (255, 196, 40))
+    _shade(img, k, body, (-60, -80, 260, 220), (120, 185, 60, 200), 40)     # green blush near the stem
+    _shade(img, k, body, (230, 220, 520, 560), (245, 120, 30, 170), 36)     # ripe orange cheek
+    body = body.rotate(-28, resample=Image.BICUBIC, center=(250 * k, 255 * k)); img.alpha_composite(body)
+    stem(img, k, 335, 75, 350, 30, 14); leaf(img, k, 405, 45, 130, 52, 15, (70, 160, 60))
+    highlight(img, k, (150, 140, 215, 250), 130)
+def draw_dragonfruit(img, k):
+    for cx, cy, a in [(130, 140, 130), (370, 140, 50), (95, 270, 175), (405, 270, 5), (140, 400, 215), (360, 400, -35), (250, 60, 90)]:
+        leaf(img, k, cx, cy, 150, 60, a, (120, 200, 70))
+    body = layer(img); E(body, k, (85, 95, 415, 455), (232, 52, 125))
+    _shade(img, k, body, (230, 240, 520, 560), (170, 20, 90, 150), 32); img.alpha_composite(body)
+    for cx, cy, a in [(175, 200, 60), (320, 190, 120), (250, 300, 90), (165, 340, 50), (335, 340, 130)]:
+        L = layer(img); P(L, k, [(cx - 32, cy + 22), (cx + 32, cy + 22), (cx, cy - 46)], (240, 110, 165))
+        P(L, k, [(cx - 12, cy - 22), (cx + 12, cy - 22), (cx, cy - 50)], (130, 205, 80)); img.alpha_composite(L)
+    highlight(img, k, (135, 150, 200, 240), 120)
+def draw_coconut(img, k):
+    body = layer(img); E(body, k, (75, 120, 425, 470), (95, 180, 70))
+    _shade(img, k, body, (230, 260, 540, 580), (40, 110, 40, 170), 34); img.alpha_composite(body)
+    E(img, k, (165, 108, 335, 168), (240, 236, 200)); E(img, k, (190, 120, 310, 156), (225, 215, 170))
+    LN(img, k, [(262, 138), (300, 22), (365, 22)], (240, 90, 120), 20)                  # straw
+    highlight(img, k, (125, 200, 195, 290), 120)
+def draw_starfruit(img, k):
+    def star(r1, r2, cy=255):
+        return [(250 + (r1 if i % 2 == 0 else r2) * math.cos(-math.pi / 2 + i * math.pi / 5),
+                 cy + (r1 if i % 2 == 0 else r2) * math.sin(-math.pi / 2 + i * math.pi / 5)) for i in range(10)]
+    body = layer(img); P(body, k, star(235, 120), (235, 205, 40))
+    _shade(img, k, body, (210, 230, 560, 560), (190, 150, 0, 120), 30); img.alpha_composite(body)
+    P(img, k, star(185, 95), (252, 236, 130))
+    for i in range(5):
+        a = -math.pi / 2 + i * 2 * math.pi / 5
+        LN(img, k, [(250, 255), (250 + 150 * math.cos(a), 255 + 150 * math.sin(a))], (240, 215, 80), 6)
+        x, y = 250 + 55 * math.cos(a), 255 + 55 * math.sin(a); E(img, k, (x - 11, y - 16, x + 11, y + 16), (150, 100, 40))
+    highlight(img, k, (215, 95, 255, 150), 120)
+def draw_rambutan(img, k):
+    hair = layer(img)
+    for i in range(30):
+        a = i / 30 * 2 * math.pi; x0, y0 = 250 + 150 * math.cos(a), 270 + 150 * math.sin(a)
+        m = a + 0.18; x1, y1 = 250 + 200 * math.cos(m), 270 + 200 * math.sin(m)
+        e = a + 0.42; x2, y2 = 250 + 212 * math.cos(e), 270 + 212 * math.sin(e)
+        LN(hair, k, [(x0, y0), (x1, y1), (x2, y2)], (225, 60, 60), 13)
+        E(hair, k, (x2 - 8, y2 - 8, x2 + 8, y2 + 8), (140, 195, 80))
+    img.alpha_composite(hair)
+    body = layer(img); E(body, k, (85, 105, 415, 435), (222, 45, 55))
+    _shade(img, k, body, (230, 240, 520, 540), (150, 10, 30, 140), 30); img.alpha_composite(body)
+    for i in range(12):
+        a = i / 12 * 2 * math.pi + 0.3; r = 95 if i % 2 else 55; x, y = 250 + r * math.cos(a), 270 + r * math.sin(a)
+        ARC(img, k, (x - 16, y - 16, x + 16, y + 16), 200, 320, (245, 110, 110), 6)
+    stem(img, k, 250, 110, 256, 66, 12); highlight(img, k, (135, 155, 200, 240), 120)
+
 # ============================================================== mascot Bắp (400x480)
 YEL, YEL_D, ORA, ORA_D = (255, 208, 45), (245, 178, 25), (255, 140, 40), (230, 105, 25)
 def duck_body(img, k, tint=None):

@@ -252,7 +252,9 @@ def fit(img, maxw, base=1.0):
 
 # ============================================================== renderer
 FRUIT_DRAW = {"apple": art.draw_apple, "banana": art.draw_banana, "orange": art.draw_orange,
-              "watermelon": art.draw_watermelon, "grapes": art.draw_grapes}
+              "watermelon": art.draw_watermelon, "grapes": art.draw_grapes,
+              "mango": art.draw_mango, "dragonfruit": art.draw_dragonfruit, "coconut": art.draw_coconut,
+              "starfruit": art.draw_starfruit, "rambutan": art.draw_rambutan}
 ANIMAL_DRAW = {"cat": art.draw_cat, "dog": art.draw_dog, "cow": art.draw_cow, "chicken": art.draw_chicken,
                "pig": art.draw_pig, "goat": art.draw_goat, "frog": art.draw_frog}
 SHAPES = {"circle": (235, 60, 60), "square": (50, 130, 235), "triangle": (60, 175, 80), "rect": (255, 140, 30),

@@ -55,6 +55,7 @@ JOBS = [
     ("03-con-vat.jpg", "meadow", ["CON GÌ", "KÊU THẾ?"], "Animal Sounds", ["animal:cat", "animal:dog", "animal:cow", "animal:pig", "animal:frog"], "A", "wide"),
     ("04-dem-so.jpg", "lilac", ["ĐẾM 1 - 10"], "Let's Count!", ["fruit:apple", "animal:cat", "shape:star", "animal:pig", "animal:frog", "fruit:orange"], "C", "happy"),
     ("05-hinh-khoi.jpg", "sunset", ["HÌNH", "KHỐI"], "Learn Shapes", ["shape:circle", "shape:square", "shape:triangle", "shape:star", "shape:heart"], "A", "open"),
+    ("06-trai-cay-viet-nam.jpg", "sunset", ["TRÁI CÂY", "VIỆT NAM"], "Xoài • Thanh long • Dừa • Khế", ["fruit:mango", "fruit:dragonfruit", "fruit:coconut", "fruit:starfruit", "fruit:rambutan"], "A", "happy"),
     ("song-01-vit-con-bap.jpg", "meadow", ["VỊT CON", "BẮP"], "Bap the Duckling Song", ["animal:cat", "animal:dog", "animal:pig", "animal:frog"], "A", "happy"),
     ("song-02-dung-dang-dung-de.jpg", "sky", ["DUNG DĂNG", "DUNG DẺ"], "Đồng dao cho bé", ["animal:goat", "animal:frog", "animal:chicken", "animal:cat"], "A", "happy"),
     ("song-03-be-danh-rang.jpg", "mint", ["BÉ ĐÁNH", "RĂNG"], "Brush Your Teeth Song", ["tooth"], "B", "happy", True, (120, 200, 255)),
@@ -68,4 +69,6 @@ JOBS = [
 ]
 
 if __name__ == "__main__":
-    for j in JOBS: print(thumb(*j))
+    import sys
+    for j in JOBS:
+        if len(sys.argv) < 2 or j[0].startswith(sys.argv[1]): print(thumb(*j))

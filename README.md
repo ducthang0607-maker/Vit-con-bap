@@ -32,7 +32,7 @@ Cần thêm `ffmpeg`. Font Baloo 2 (giấy phép OFL) đã có trong `engine/ass
 
 ```bash
 cd engine
-python3 videos.py colors            # video học dài  (colors | vehicles | animals | counting | shapes)
+python3 videos.py colors            # video học dài  (colors | vehicles | animals | counting | shapes | vnfruits)
 python3 videos.py colors_short      # bản Shorts dọc
 python3 videos.py colors --stills 5,20   # chỉ xuất ảnh thử
 python3 songs.py vit-con-bap        # bài hát (giọng tổng hợp), thêm --v cho bản dọc

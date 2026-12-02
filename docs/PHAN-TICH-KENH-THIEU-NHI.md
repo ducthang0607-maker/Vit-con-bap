@@ -79,7 +79,7 @@
 
 ### Nên làm ngay
 1. **Ca nhạc là trụ cột.** Đi theo đường Suno → Remotion đã có. Ưu tiên **đồng dao, bài hát mẫu giáo Việt Nam đã hết bản quyền** (giống “Dung dăng dung dẻ”) – bố mẹ Việt tìm kiếm những tên bài này hằng ngày.
-2. **Làm video tổng hợp 20–30 phút** ghép 6–10 bài/video học đã có (ví dụ “Tổng hợp 10 bài hát hay nhất cùng Bắp”). Đây là thứ còn thiếu; có thể làm thêm một công cụ ghép tự động.
+2. **Video tổng hợp dài:** kênh đã có 2 video (12 và 16 phút, xem `HUONG-DAN-DANG-VIDEO.md` mục B2). Mỗi khi có thêm 5–6 video mới thì ghép thêm một video tổng hợp, nhắm tới 20–30 phút.
 3. **Xây gia đình nhân vật quanh Bắp.** Tiểu phẩm đã có bé Na, Heo, Ếch, Mèo – nên dùng lại họ trong bài hát và video học để bé quen mặt.
 4. **Thêm “khoảng dừng cho bé trả lời”** (kiểu Ms Rachel) trong video học: “Đây là màu gì nhỉ?” → chờ 2–3 giây → mới nói đáp án.
 5. **Giữ song ngữ Việt – Anh** – đây là điểm mạnh, bố mẹ Việt rất thích.
