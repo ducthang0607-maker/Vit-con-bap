@@ -55,6 +55,17 @@ Kết quả nằm trong `engine/out/`.
    npx remotion render src/index.ts SongV out/bai-doc.mp4  # dọc 1080×1920
    ```
 
+## Giọng thoại tiểu phẩm (`engine/skits.py`)
+Dùng **VieNeu-TTS v3 Turbo** (github.com/pnnbao97/VieNeu-TTS) – giọng tiếng Việt tự nhiên, chạy được trên CPU.
+Giấy phép Apache-2.0; trang mô hình ghi rõ âm thanh tạo ra được dùng cho nội dung thương mại / kiếm tiền.
+Mỗi nhân vật = 1 giọng có sẵn + chỉnh cao độ (bảng `VIENEU` trong `skits.py`). Đặt `SKIT_VOICE=edge` để quay về giọng cũ.
+Lưu ý: thư viện ONNX mới báo lỗi "External data path escapes model directory" với bộ nhớ đệm Hugging Face → chép file thật đè lên liên kết tắt trong `~/.cache/huggingface/hub/models--*/snapshots`.
+
+```bash
+cd engine && python3 skits.py          # dựng âm thanh + dòng thời gian 3 tiểu phẩm
+cd ../remotion && npx remotion render src/index.ts Skit-heo-con-tham-an out/heo.mp4
+```
+
 ## Lưu ý bản quyền
 - Hình vẽ, nhạc đệm, giai điệu, lời: tự làm. "Dung dăng dung dẻ" là đồng dao dân gian.
 - Bài hát Suno: chỉ kiếm tiền được nếu tạo **trong lúc dùng gói trả phí**. Điều khoản Suno **cấm** dùng bài Suno để huấn luyện mô hình AI.

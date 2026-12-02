@@ -5,3 +5,5 @@ edge-tts
 certifi
 pyworld
 faster-whisper
+vieneu
+soundfile

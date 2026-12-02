@@ -79,6 +79,30 @@ SKITS = {
 }
 WHO2CHAR = {"na": "na", "bap": "bap", "heo": "pig", "ech": "frog", "meo": "cat"}
 
+# ---------------------------------------------------------------- VieNeu-TTS voices (Apache-2.0, commercial use allowed)
+# who: (preset voice, pitch/formant factor)  >1 = higher, younger, more cartoony
+VIENEU = {"na": ("Trúc Ly", 1.18), "bap": ("Hải Đăng", 1.32), "heo": ("Thiện Minh", 0.94),
+          "ech": ("Quốc Tuấn", 1.15), "meo": ("Ngọc Trân", 1.28)}
+ENGINE = os.environ.get("SKIT_VOICE", "vieneu")   # "vieneu" or "edge"
+_vn = None
+def vline(who, text):
+    """synthesize one line -> float32 mono at SR (cached on disk)"""
+    if ENGINE != "vieneu": return voice(who, text)
+    import hashlib
+    preset, f = VIENEU[who]
+    key = hashlib.md5(f"vn3|{preset}|{f}|{text}".encode()).hexdigest()[:14]
+    p = os.path.join(bap.AUD, f"vn_{key}.wav")
+    if not os.path.exists(p):
+        global _vn
+        if _vn is None:
+            from vieneu import Vieneu
+            _vn = Vieneu()
+        import soundfile as sf
+        raw = p + ".raw.wav"; sf.write(raw, _vn.infer(text, voice=preset), 48000)
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-af", f"asetrate={int(48000 * f)},aresample=48000,atempo={1 / f:.4f}", p], check=True)
+        os.remove(raw)
+    return bap.load_audio(p)
+
 def burp():
     t = np.arange(int(0.6 * SR)) / SR
     f = 95 + 25 * np.sin(2 * np.pi * 9 * t)
@@ -89,7 +113,7 @@ def burp():
 def build(sid):
     sk = SKITS[sid]
     items = [(w, txt) for w, txt, _ in sk["lines"] if w != "pause"]
-    tts_all(items)
+    if ENGINE != "vieneu": tts_all(items)
     t = 0.9; events = []; acts = []; n = int(90 * SR)
     vo = np.zeros(n, np.float32); fx = np.zeros(n, np.float32); spk = []
     for w, txt, a in sk["lines"]:
@@ -97,8 +121,8 @@ def build(sid):
             d = txt
             events.append(dict(who="", text="?", t0=t, t1=t + d))
         else:
-            y = voice(w, txt); d = len(y) / SR
-            mixin(vo, y, t); events.append(dict(who=WHO2CHAR[w], text=txt, t0=round(t, 3), t1=round(t + d, 3)))
+            y = vline(w, txt); d = len(y) / SR
+            mixin(vo, y, t); events.append(dict(who=WHO2CHAR[w], text=txt.replace("[cười] ", ""), t0=round(t, 3), t1=round(t + d, 3)))
             spk.append((t, t + d, WHO2CHAR[w]))
         for kind, target, off in a:
             at = t + (d if off == "end" else off)
