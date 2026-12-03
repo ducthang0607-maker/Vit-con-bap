@@ -27,3 +27,8 @@
 - Remotion render: `--browser-executable=/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell` (path may differ). `cd remotion && npm install` first.
 - VieNeu ONNX error "External data path escapes model directory": replace symlinks in `~/.cache/huggingface/hub/models--*/snapshots` with real file copies.
 - `pip install -r engine/requirements.txt`; ffmpeg required.
+
+## Installed Claude tools (`.claude/`)
+- Plugins (in `.claude/settings.json`, MIT, vetted 2026-12-03): Superpowers (obra/superpowers-marketplace – brainstorm/plan/TDD workflow) and Ponytail (DietrichGebert/ponytail – "lazy senior dev" minimal-code mode; webhook left empty so nothing leaves the machine). Ponytail is for code only — replies to the owner stay plain, friendly Vietnamese.
+- Skill `find-skills` (vercel-labs/skills, MIT) in `.claude/skills/`. Any skill it suggests must be vetted (license + code) and approved by the owner before `npx skills add`.
+- Rejected: Headroom (proxy that sees all traffic), OmniRoute (routes to third-party/free providers; doesn't fit cloud sessions).
