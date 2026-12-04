@@ -32,3 +32,4 @@
 - Plugins (in `.claude/settings.json`, MIT, vetted 2026-12-03): Superpowers (obra/superpowers-marketplace – brainstorm/plan/TDD workflow) and Ponytail (DietrichGebert/ponytail – "lazy senior dev" minimal-code mode; webhook left empty so nothing leaves the machine). Ponytail is for code only — replies to the owner stay plain, friendly Vietnamese.
 - Skill `find-skills` (vercel-labs/skills, MIT) in `.claude/skills/`. Any skill it suggests must be vetted (license + code) and approved by the owner before `npx skills add`.
 - Rejected: Headroom (proxy that sees all traffic), OmniRoute (routes to third-party/free providers; doesn't fit cloud sessions).
+- Also installed user-wide via the Default environment setup script: claude-code-setup (Anthropic official, recommends hooks/skills/MCP). Rejected: claude-mem (local DB is wiped in cloud sessions; memory + CLAUDE.md already cover it), task-observer (CC BY 4.0, only drafts skill edits; low value now).
